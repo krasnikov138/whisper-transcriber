@@ -1,12 +1,15 @@
 import argparse
 import logging
 import sys
-from dataclasses import dataclass
+from dataclasses import asdict
 from pathlib import Path
+from pprint import pprint
 from typing import Iterable
 
 from faster_whisper import WhisperModel
 from faster_whisper.transcribe import Segment
+
+from config import Config, load_from_json
 
 logger = logging.getLogger("transcribe")
 
@@ -34,21 +37,21 @@ def _save_segments(segments: Iterable[Segment], out_path: str, duration: float):
             f.write(line + "\n")
 
 
-def transcribe_file(audio_path: str, out_path: str):
+def transcribe_file(audio_path: str, out_path: str, config: Config):
     logger.info("Start file processing %s", audio_path)
 
     model = WhisperModel(
-        "large-v3",
-        device="cuda",
-        compute_type="float16",
-        download_root="/app/data/model_cache",
+        config.model_name,
+        device=config.device,
+        compute_type=config.compute_type,
+        download_root=config.model_path,
     )
 
     segments, info = model.transcribe(
         audio_path,
-        language="ru",
+        language=config.language,
+        beam_size=config.beam_size,
         vad_filter=True,
-        beam_size=5,
     )
     logger.info(
         "Detected language %s with probability %s",
@@ -63,6 +66,11 @@ def transcribe_file(audio_path: str, out_path: str):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="speech-to-text processing tool")
     parser.add_argument("--audio-file", required=True, help="Input audio file")
+    parser.add_argument(
+        "--config-path",
+        default=None,
+        help="Config file with additional settings in json format",
+    )
     parser.add_argument("--output", default=None, help="Output transcribition file")
     parser.add_argument(
         "--log-level",
@@ -75,9 +83,13 @@ if __name__ == "__main__":
 
     setup_logger(level=getattr(logging, args.log_level.upper()))
 
+    config = load_from_json(args.config_path)
+    pprint(asdict(config))
+
     if args.output is None:
         out_path = Path(args.audio_file).with_suffix(".txt")
     else:
         out_path = Path(args.output)
 
-    transcribe_file(args.audio_file, str(out_path))
+    transcribe_file(args.audio_file, str(out_path), config)
+    logger.info("Done")

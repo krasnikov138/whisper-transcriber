@@ -1,0 +1,8 @@
+{
+    "model_name": "large-v3",
+    "device": "cuda",
+    "compute_type": "float16",
+    "model_path": "/app/data/model_cache",
+    "language": "ru",
+    "beam_size": 5
+}

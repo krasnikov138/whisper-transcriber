@@ -32,6 +32,6 @@ RUN curl -LsSf https://astral.sh/uv/install.sh | sh
 
 RUN uv pip install --system "Cython<3"
 RUN uv pip install --system --no-build-isolation "av==10.0.0"
-RUN uv pip install --system faster-whisper ctranslate2==3.24.0
+RUN uv pip install --system faster-whisper==0.10.1 ctranslate2==3.24.0
 
-COPY main.py /app/main.py
+COPY src /app/src
