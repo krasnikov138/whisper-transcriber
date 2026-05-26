@@ -9,7 +9,7 @@ from typing import Iterable
 from faster_whisper import WhisperModel
 from faster_whisper.transcribe import Segment
 
-from config import Config, load_from_json
+from config import Config, load_from_json, load_prompt
 
 logger = logging.getLogger("transcribe")
 
@@ -40,6 +40,10 @@ def _save_segments(segments: Iterable[Segment], out_path: str, duration: float):
 def transcribe_file(audio_path: str, out_path: str, config: Config):
     logger.info("Start file processing %s", audio_path)
 
+    initial_prompt = None
+    if config.prompt_file is not None:
+        initial_prompt = load_prompt(config.prompt_file)
+
     model = WhisperModel(
         config.model_name,
         device=config.device,
@@ -52,6 +56,10 @@ def transcribe_file(audio_path: str, out_path: str, config: Config):
         language=config.language,
         beam_size=config.beam_size,
         vad_filter=True,
+        initial_prompt=initial_prompt,
+        condition_on_previous_text=config.condition_on_previous_text,
+        temperature=config.temperature,
+        **config.additional_inference_params,
     )
     logger.info(
         "Detected language %s with probability %s",

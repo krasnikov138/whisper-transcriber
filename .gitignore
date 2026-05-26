@@ -10,3 +10,5 @@ wheels/
 .venv
 data/
 uv.lock
+
+configs/glossary_prompt.md

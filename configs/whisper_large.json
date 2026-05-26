@@ -4,5 +4,16 @@
     "compute_type": "float16",
     "model_path": "/app/data/model_cache",
     "language": "ru",
-    "beam_size": 5
+    "beam_size": 3,
+    "temperature": [0.0],
+    "condition_on_previous_text": false,
+    "prompt_file": "/app/configs/glossary_prompt.md",
+    "additional_inference_params": {
+        "vad_parameters": {
+            "min_silence_duration_ms": 500
+        },
+        "compression_ratio_threshold": 2.2,
+        "log_prob_threshold": -0.8,
+        "no_speech_threshold": 0.5
+    }
 }
